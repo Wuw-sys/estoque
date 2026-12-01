@@ -1,14 +1,15 @@
 # produtos/almoxarifado.py — a classe Almoxarifado guarda os produtos de uma unidade
 class Almoxarifado:
- # Construtor: o almoxarifado nasce com o nome da unidade e sem produtos
- def __init__(self, unidade):
-    self.unidade = unidade
-    self.produtos = []
- # Guarda um objeto Produto no fim da lista
- def adicionar(self, produto):
-    self.produtos.append(produto)
+    # Construtor: o almoxarifado nasce com o nome da unidade e sem produtos
+    def __init__(self, unidade):
+        self.unidade = unidade
+        self.produtos = []
 
-# conta quantos produto tao com quantidade zero (em falta)
+    # Guarda um objeto Produto no fim da lista
+    def adicionar(self, produto):
+        self.produtos.append(produto)
+
+    # conta quantos produto tao com quantidade zero (em falta)
     def contar_em_falta(self):
         total = 0 # começa o contador do zero
         for p in self.produtos: # passa por cada p que é um objeto Produto
@@ -36,7 +37,7 @@ class Almoxarifado:
         produto = self.buscar(codigo)
         if produto is None:
             return False # se o codigo nao existe da falso
-        return produto.retirada()(qtd) # usa o metodo la do produto pra ver se consegue tirar
+        return produto.retirada(qtd)# usa o metodo la do produto pra ver se consegue tirar
 
     # 4. listar(): devolve uma lista com o dicionario de cada produto
     def listar(self):

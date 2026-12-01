@@ -27,11 +27,6 @@ class Usuario:
     # True se a pessoa tem esse papel
     def tem_papel(self, papel):
         return papel in self.papeis
-
-    # 1. pode(permissao): confere se algum cargo tem a permissão e se o usuário está ativo
-    def pode(permissao):
-        # Nota: preenchido logo abaixo na estrutura correta do método da instância
-        pass
     
     # 1. (Implementação correta)
     def pode(self, permissao):

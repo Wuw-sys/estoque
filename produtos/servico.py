@@ -26,6 +26,6 @@ def saida(quem, codigo, qtd):
     produto = repo.buscar(codigo)
     if produto is None:
         raise nao_encontrado("Produto não encontrado.")
-    if not produto.saida(qtd):
+    if not produto.retirada(qtd):
         raise recusado("Saldo insuficiente: há " + str(produto.quantidade) + " em estoque.")
     return produto.listar_produtos()
