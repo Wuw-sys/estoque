@@ -1,13 +1,19 @@
 # api/deps.py — autenticação via token e dependência do usuário logado
 from typing import Annotated
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from usuarios import repositorio as usuarios_repo
 
-def obter_usuario_atual(authorization: Annotated[str | None, Header()] = None):
-    if not authorization or not authorization.startswith("Bearer "):
+# Declara o esquema "Bearer": é isso que faz o botão Authorize aparecer em /docs.
+# auto_error=False para quem responder "sem token" ser a nossa mensagem, com 401.
+esquema = HTTPBearer(auto_error=False)
+
+def obter_usuario_atual(
+    credenciais: Annotated[HTTPAuthorizationCredentials | None, Depends(esquema)] = None,
+):
+    if credenciais is None:
         raise HTTPException(status_code=401, detail="Token não informado.")
-    token = authorization.removeprefix("Bearer ").strip()
-    usuario = usuarios_repo.buscar_por_token(token)
+    usuario = usuarios_repo.buscar_por_token(credenciais.credentials)
     if usuario is None:
         raise HTTPException(status_code=401, detail="Token inválido ou expirado.")
     return usuario
