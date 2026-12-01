@@ -2,13 +2,11 @@
 from api.erros import nao_encontrado, proibido, recusado
 from produtos import repositorio as repo
 
-
 # Qualquer pessoa logada vê o estoque
 def listar(quem):
     if not quem.pode("ver_produtos"):
         raise proibido()
     return repo.almoxarifado().listar()
-
 
 # Registra entrada no estoque: confere permissão, quantidade positiva e existência do produto
 def entrada(quem, codigo, qtd):
@@ -20,7 +18,6 @@ def entrada(quem, codigo, qtd):
         raise nao_encontrado("Produto não encontrado.")
     produto = repo.buscar(codigo)
     return produto.listar_produtos()
-
 
 # Registra saída do estoque: confere permissão, produto existente e saldo disponível
 def saida(quem, codigo, qtd):
