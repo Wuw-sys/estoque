@@ -75,3 +75,136 @@ def _montar(cursor, linha):
     historico = cursor.fetchall()
 
     return SolicitacaoCompra.do_banco(linha, itens, historico)
+
+# Devolve a SolicitacaoCompra com esse número, ou None
+
+def buscar(numero):
+
+    with conectar() as conexao:
+
+        with conexao.cursor(dictionary=True) as cursor:
+            
+            # O número vem de fora e entra pelo "%s"
+            
+            cursor.execute (_COLUNAS + " WHERE numero = %s", (numero,))
+            
+            # Guarda UMA linha
+            
+            linha=cursor.fetchone()
+            
+            # Se não achou devolve None
+            
+            if linha is None:
+                return None
+            
+            # Achou então monta o objeto dentro do with porque usa cursor e linha
+            
+            return _montar(cursor, linha)
+        
+        # Devolve todas as solicitações, da mais nova para a mais antiga
+
+def listar():
+
+    pedidos = []
+
+    with conectar() as conexao:
+
+        with conexao.cursor(dictionary=True) as cursor:
+
+            # 1) rode o SELECT  _COLUNAS + " ORDER BY numero DESC"
+            
+            cursor.execute (_COLUNAS + " ORDER BY numero DESC")
+
+            #    (sem %s: não tem valor vindo de fora)
+
+            # 2) guarde TODAS as linhas:  linhas = cursor.fetchall()
+            
+            linhas = cursor.fetchall()
+
+            # 3) para cada linha:  pedidos.append(_montar(cursor, linha))
+            
+            for linhas in linhas:
+                
+                pedidos.append(_montar(cursor,linhas))
+
+            return pedidos
+        
+        # Grava as linhas do histórico que ainda não estão no banco
+
+def _gravar_historico(cursor, pedido, ja_gravadas):
+
+    for posicao in range(ja_gravadas, len(pedido.historico)):
+
+        h = pedido.historico[posicao]
+
+        cursor.execute("INSERT INTO solicitacao_historico "
+
+                       "(numero, ordem, status, quem, nota) "
+
+                       "VALUES (%s, %s, %s, %s, %s)",
+
+                       (pedido.numero, posicao + 1,
+
+                        h["status"], h["quem"], h["nota"]))
+
+ 
+
+ 
+
+# Guarda uma solicitação nova: o pedido, os itens e o histórico
+
+def salvar(pedido):
+
+    with conectar() as conexao:
+
+        with conexao.cursor() as cursor:
+
+            cursor.execute("INSERT INTO solicitacoes "
+
+                           "(numero, unidade, solicitante, supervisor, status) "
+
+                           "VALUES (%s, %s, %s, %s, %s)",
+
+                           (pedido.numero, pedido.unidade, pedido.solicitante,
+
+                            pedido.supervisor, pedido.status))
+
+            for posicao, item in enumerate(pedido.itens):
+
+                cursor.execute("INSERT INTO solicitacao_itens "
+
+                               "(numero, ordem, codigo, nome, quantidade) "
+
+                               "VALUES (%s, %s, %s, %s, %s)",
+
+                               (pedido.numero, posicao + 1, item["codigo"],
+
+                                item["nome"], item["quantidade"]))
+
+            _gravar_historico(cursor, pedido, 0)
+
+        conexao.commit()          # tudo junto: ou grava o pedido inteiro, ou nada
+        
+        # Grava o status novo e as linhas novas do histórico
+
+def atualizar(pedido):
+
+    with conectar() as conexao:
+
+        with conexao.cursor() as cursor:
+
+            # 1) troque o status:
+            
+            cursor.execute( "UPDATE solicitacoes SET status = %s WHERE numero = %s", (pedido.status, pedido.numero))
+
+            # 2) conte as linhas de histórico que já estão no banco:
+            
+            cursor.execute ("SELECT COUNT(*) FROM solicitacao_historico " "WHERE numero = %s" (pedido.numero,))
+
+            ja_gravadas = cursor.fetchone()[0]
+            # 3) grave só as linhas novas:
+            
+            _gravar_historico(cursor, pedido, ja_gravadas)
+
+        # 4) confirme
+        conexao.commit()
