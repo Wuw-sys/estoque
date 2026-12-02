@@ -16,6 +16,8 @@ ENCERRADOS = [ENTREGUE, CANCELADO]
 
 
 class SolicitacaoCompra:
+    
+
     # Construtor: o pedido nasce com número, unidade, quem pediu e quem aprova
     def __init__(self, numero, unidade, solicitante, supervisor):
         self.numero = numero
@@ -26,6 +28,26 @@ class SolicitacaoCompra:
         self.status = AGUARDANDO
         self.historico = []
         self._registrar(solicitante, "Solicitação aberta")
+        
+    # Monta a SolicitacaoCompra com o que veio do banco. O construtor já
+
+    # registra "Solicitação aberta"; aqui trocamos tudo pelo que estava gravado.
+
+    @classmethod
+
+    def do_banco(cls, linha, itens, historico):
+
+        pedido = cls(linha["numero"], linha["unidade"],
+
+                     linha["solicitante"], linha["supervisor"])
+
+        pedido.status = linha["status"]
+
+        pedido.itens = itens
+
+        pedido.historico = historico
+
+        return pedido
 
     # Guarda cada mudança: quem fez, para qual status e por quê
     def _registrar(self, quem, nota):
