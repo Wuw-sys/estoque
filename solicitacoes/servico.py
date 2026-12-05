@@ -1,68 +1,80 @@
-# solicitacoes/servico.py — regras de abertura, consulta e andamento dos pedidos
+# solicitacoes/servico.py — as regras das solicitações de compra
+# As permissões finas (só o supervisor DESTE pedido aprova...) já estão na
+# classe SolicitacaoCompra. Aqui a gente busca, chama a classe, grava e responde.
+
 from api.erros import nao_encontrado, proibido, recusado
-from produtos import repositorio as produtos_repo
+from produtos import repositorio as repo_produtos
 from solicitacoes import repositorio as repo
 from solicitacoes.solicitacao import SolicitacaoCompra
 
-# Abre um pedido novo: confere permissão, supervisor e itens, depois guarda
-def abrir(quem, itens: list[dict]):
+
+def _buscar_ou_404(numero):
+    pedido = repo.buscar(numero)
+    if pedido is None:
+        raise nao_encontrado("Solicitação não encontrada.")
+    return pedido
+
+
+# Se a classe devolveu um motivo, a API responde com ele
+def _conferir(erro):
+    if erro is not None:
+        raise recusado(erro)
+
+
+def listar(quem):
+    lista = []
+    for p in repo.listar():
+        lista.append(p.para_dicionario())
+    return lista
+
+
+def buscar(numero):
+    return _buscar_ou_404(numero).para_dicionario()
+
+
+# Abre a solicitação com os itens; o supervisor vem do cadastro de quem pede
+def criar(quem, itens):
     if not quem.pode("abrir_pedido"):
-        raise proibido("Você não tem permissão para abrir solicitações.")
-
-    if not itens:
-        raise recusado("A solicitação precisa ter pelo menos um item.")
-
+        raise proibido()
     if quem.supervisor is None:
-        raise recusado("Você não tem supervisor cadastrado para aprovar o pedido.")
-
-    # Confere todos os itens antes de gastar um número de pedido
-    itens_validos = []
+        raise recusado("Seu cadastro não tem supervisor.")
+    if len(itens) == 0:                  # novo: pedido vazio não entra
+        raise recusado("Inclua pelo menos um item.")
+    pedido = SolicitacaoCompra(repo.proximo_numero(), "Lages",
+                               quem.matricula, quem.supervisor)
     for item in itens:
-        produto = produtos_repo.buscar(item["codigo"])
+        produto = repo_produtos.buscar(item["codigo"])
         if produto is None:
-            raise nao_encontrado(f"Produto {item['codigo']} não encontrado.")
-        if item["quantidade"] <= 0:
-            raise recusado("A quantidade precisa ser maior que zero.")
-        itens_validos.append((produto, item["quantidade"]))
-
-    unidade = produtos_repo.almoxarifado().unidade
-    pedido = SolicitacaoCompra(repo.proximo_numero(), unidade, quem.matricula, quem.supervisor)
-
-    for produto, quantidade in itens_validos:
-        erro = pedido.adicionar_item(produto.codigo, produto.nome, quantidade)
-        if erro:
-            raise recusado(erro)
-
+            raise nao_encontrado("Produto " + item["codigo"] + " não encontrado.")
+        _conferir(pedido.adicionar_item(produto.codigo, produto.nome,
+                                        item["quantidade"]))
     repo.salvar(pedido)
     return pedido.para_dicionario()
 
-# Consulta um pedido pelo número
-def buscar(quem, numero: str):
-    pedido = repo.buscar(numero)
-    if pedido is None:
-        raise nao_encontrado("Solicitação não encontrada.")
+
+def aprovar(quem, numero):
+    pedido = _buscar_ou_404(numero)
+    _conferir(pedido.aprovar(quem))
+    repo.atualizar(pedido)          # novo: grava o status e o histórico no banco
     return pedido.para_dicionario()
 
-# Aprova: a classe devolve o motivo em texto quando recusa, e aqui vira erro 422
-def aprovar(quem, numero: str):
-    pedido = repo.buscar(numero)
-    if pedido is None:
-        raise nao_encontrado("Solicitação não encontrada.")
 
-    erro = pedido.aprovar(quem)
-    if erro:
-        raise recusado(erro)
-
+def reprovar(quem, numero, motivo):
+    pedido = _buscar_ou_404(numero)
+    _conferir(pedido.reprovar(quem, motivo))
+    repo.atualizar(pedido)          # novo: grava o status e o histórico no banco
     return pedido.para_dicionario()
 
-# Avança a etapa da compra: a classe confere se é o almoxarifado e devolve o motivo se recusar
-def avancar(quem, numero: str):
-    pedido = repo.buscar(numero)
-    if pedido is None:
-        raise nao_encontrado("Solicitação não encontrada.")
 
-    erro = pedido.avancar(quem)
-    if erro:
-        raise recusado(erro)
+def avancar(quem, numero):
+    pedido = _buscar_ou_404(numero)
+    _conferir(pedido.avancar(quem))
+    repo.atualizar(pedido)          # novo: grava o status e o histórico no banco
+    return pedido.para_dicionario()
 
+
+def cancelar(quem, numero, motivo):
+    pedido = _buscar_ou_404(numero)
+    _conferir(pedido.cancelar(quem, motivo))
+    repo.atualizar(pedido)          # novo: grava o status e o histórico no banco
     return pedido.para_dicionario()
