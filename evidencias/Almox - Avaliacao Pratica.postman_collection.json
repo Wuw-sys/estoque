@@ -1,0 +1,982 @@
+{
+  "info": {
+    "name": "Almox - Avaliação Prática",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token_ana",
+      "value": ""
+    },
+    {
+      "key": "token_bruno",
+      "value": ""
+    },
+    {
+      "key": "token_carla",
+      "value": ""
+    },
+    {
+      "key": "pedido_novo",
+      "value": ""
+    },
+    {
+      "key": "pedido_cancelar",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Antes de tudo",
+      "item": [
+        {
+          "name": "T01 - A API esta de pe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Resposta ok\", function () { pm.expect(pm.response.json().status).to.eql(\"ok\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/saude",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "saude"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 - Entrar",
+      "item": [
+        {
+          "name": "T02 - Login da Ana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Devolveu o token\", function () { const j = pm.response.json(); pm.expect(j.token).to.be.a(\"string\"); pm.collectionVariables.set(\"token_ana\", j.token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"1001\",\n  \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T03 - Login do Bruno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Devolveu o token\", function () { const j = pm.response.json(); pm.expect(j.token).to.be.a(\"string\"); pm.collectionVariables.set(\"token_bruno\", j.token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"1002\",\n  \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T04 - Login da Carla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Devolveu o token\", function () { const j = pm.response.json(); pm.expect(j.token).to.be.a(\"string\"); pm.collectionVariables.set(\"token_carla\", j.token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"1003\",\n  \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Ler do banco",
+      "item": [
+        {
+          "name": "T05 - Listar pedidos (Ana)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"A lista tem a 2026-0001 e a 2026-0002\", function () { const n = pm.response.json().map(p => p.numero); pm.expect(n).to.include(\"2026-0001\"); pm.expect(n).to.include(\"2026-0002\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T06 - Abrir a 2026-0001 (Ana)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status do pedido: solicitado\", function () { pm.expect(pm.response.json().status).to.eql(\"solicitado\"); });",
+                  "pm.test(\"2 itens\", function () { pm.expect(pm.response.json().itens.length).to.eql(2); });",
+                  "pm.test(\"2 linhas no historico\", function () { pm.expect(pm.response.json().historico.length).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/2026-0001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "2026-0001"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Ciclo do pedido",
+      "item": [
+        {
+          "name": "T07 - Ana abre um pedido",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Numero no formato 2026-0000\", function () { const j = pm.response.json(); pm.expect(j.numero).to.match(/^\\d{4}-\\d{4}$/); pm.collectionVariables.set(\"pedido_novo\", j.numero); });",
+                  "pm.test(\"Status do pedido: aguardando_aprovacao\", function () { pm.expect(pm.response.json().status).to.eql(\"aguardando_aprovacao\"); });",
+                  "pm.test(\"2 itens\", function () { pm.expect(pm.response.json().itens.length).to.eql(2); });",
+                  "pm.test(\"Com os nomes dos produtos\", function () { const nomes = pm.response.json().itens.map(i => i.nome); pm.expect(nomes).to.include(\"Paquímetro 150 mm\"); pm.expect(nomes).to.include(\"Luva de vaqueta\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itens\": [\n    {\n      \"codigo\": \"P004\",\n      \"quantidade\": 2\n    },\n    {\n      \"codigo\": \"P001\",\n      \"quantidade\": 5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T08 - Pedido sem itens",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Mensagem: \\\"Inclua pelo menos um item.\\\"\", function () { pm.expect(pm.response.json().detail).to.eql(\"Inclua pelo menos um item.\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itens\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T09 - Ana tenta aprovar",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_novo\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T07\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Mensagem: \\\"Só o supervisor desta solicitação pode aprová-la.\\\"\", function () { pm.expect(pm.response.json().detail).to.eql(\"Só o supervisor desta solicitação pode aprová-la.\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/aprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "aprovar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T10 - Bruno aprova",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_bruno\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_novo\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T07\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status do pedido: solicitado\", function () { pm.expect(pm.response.json().status).to.eql(\"solicitado\"); });",
+                  "pm.test(\"Ultima linha do historico: \\\"Aprovada\\\" do Bruno\", function () { const h = pm.response.json().historico; const u = h[h.length - 1]; pm.expect(u.quem).to.eql(\"1002\"); pm.expect(u.nota).to.eql(\"Aprovada\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_bruno}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/aprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "aprovar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T11 - Carla avanca (recebido)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_carla\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_novo\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T07\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status do pedido: recebido\", function () { pm.expect(pm.response.json().status).to.eql(\"recebido\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_carla}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/avancar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "avancar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T12 - Carla avanca (entregue)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_carla\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_novo\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T07\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status do pedido: entregue\", function () { pm.expect(pm.response.json().status).to.eql(\"entregue\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_carla}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/avancar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "avancar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T13 - Avancar pedido entregue",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_carla\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_novo\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T07\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Mensagem: \\\"Esta solicitação não está em andamento.\\\"\", function () { pm.expect(pm.response.json().detail).to.eql(\"Esta solicitação não está em andamento.\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_carla}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}/avancar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}",
+                "avancar"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Reprovar e cancelar",
+      "item": [
+        {
+          "name": "T14 - Bruno reprova a 2026-0002",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_bruno\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 (na 2a rodada, 422 tambem esta certo)\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 422]); });",
+                  "pm.test(\"Status do pedido: sem_aprovacao_gestor\", function () { if (pm.response.code === 200) { pm.expect(pm.response.json().status).to.eql(\"sem_aprovacao_gestor\"); } });",
+                  "pm.test(\"Motivo gravado no historico\", function () { if (pm.response.code === 200) { const h = pm.response.json().historico; pm.expect(h[h.length - 1].nota).to.eql(\"Fora do orçamento\"); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_bruno}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/2026-0002/reprovar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "2026-0002",
+                "reprovar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Fora do orçamento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T15 - Ana abre outro pedido",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_novo\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T07\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Numero maior que o do T07\", function () { const j = pm.response.json(); pm.expect(j.numero > pm.collectionVariables.get(\"pedido_novo\")).to.be.true; pm.collectionVariables.set(\"pedido_cancelar\", j.numero); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itens\": [\n    {\n      \"codigo\": \"P002\",\n      \"quantidade\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T16 - Ana cancela",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_cancelar\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T15\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status do pedido: cancelado\", function () { pm.expect(pm.response.json().status).to.eql(\"cancelado\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_cancelar}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_cancelar}}",
+                "cancelar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Pedido aberto por engano\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Acesso negado",
+      "item": [
+        {
+          "name": "T17 - Listar sem login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T18 - Pedido que nao existe",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Mensagem: \\\"Solicitação não encontrada.\\\"\", function () { pm.expect(pm.response.json().detail).to.eql(\"Solicitação não encontrada.\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/2026-9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "2026-9999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 - Depois de reiniciar a API",
+      "item": [
+        {
+          "name": "T19a - Ana entra de novo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Devolveu o token\", function () { const j = pm.response.json(); pm.expect(j.token).to.be.a(\"string\"); pm.collectionVariables.set(\"token_ana\", j.token); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"1001\",\n  \"senha\": \"senai123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T19 - O pedido do T07 continua la",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_ana\")) { throw new Error(\"FALTA O LOGIN: rode antes a pasta 1 - Entrar\"); }",
+                  "if (!pm.collectionVariables.get(\"pedido_novo\")) { throw new Error(\"FALTA O NUMERO DO PEDIDO: rode antes o T07\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status do pedido: entregue\", function () { pm.expect(pm.response.json().status).to.eql(\"entregue\"); });",
+                  "pm.test(\"4 etapas no historico\", function () { pm.expect(pm.response.json().historico.length).to.eql(4); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ana}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedido_novo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedido_novo}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,9 @@ Sistema de controle de estoque em Python com uma API (FastAPI) na frente das cla
 - `api/`: `deps.py` (lê o token e entrega o usuário logado) e `erros.py` (erros 403, 404 e 422).
 - `produtos/`: classes `produto.py` e `almoxarifado.py`, mais `repositorio.py` (guarda os dados), `servico.py` (permissões e regras de entrada e saída do estoque) e `rotas.py` (endereços da API).
 - `usuarios/`: papéis e permissões (`papeis.py`), a classe `usuarios.py`, o controle de acesso e o login da API (`repositorio.py`, `servico.py`, `rotas.py`).
-- `solicitacoes/`: a classe `solicitacao.py` do pedido de compra, mais `repositorio.py`, `servico.py` e `rotas.py`.
+- `solicitacoes/`: a classe `solicitacao.py` do pedido de compra, mais `repositorio.py` (grava e lê as solicitações no MySQL/TiDB), `servico.py` e `rotas.py`.
+- `banco/`: `config.py` (dados de conexão com o banco) e `conexao.py` (abre a conexão).
+- `evidencias/`: prints e a collection do Postman usados na avaliação.
 - `testes/`: scripts de teste das classes e o `teste_api.py`, que chama a API sem abrir o navegador.
 
 ## Como subir a API
@@ -38,5 +40,6 @@ python -m testes.teste_almoxarifado
 python -m testes.teste_usuario
 python -m testes.teste_controle_acesso
 python -m testes.teste_solicitacao
-& 'C:\Users\arthur_pereira154.EDU_FIESC\AppData\Roaming\uv\python\cpython-3.15.2-windows-x86_64-none\python.exe' -m testes.
+python -m testes.teste_tabelas
+python -m testes.teste_repo_solicitacoes
 ```
